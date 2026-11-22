@@ -1,10 +1,11 @@
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.throttling import UserRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.password_validation import validate_password
@@ -18,13 +19,14 @@ from django.shortcuts import get_object_or_404
 from django.utils.html import escape
 from django.utils import timezone
 from .models import UserPlan, PaymentRecord, FeatureFlag, CompatibilityParameter
-from .models import UserProfile, UserMatchPreference, UserMatch, UserConnection, PrivatePerson, CompatibilityScore, CompatibilityTransaction, AuthActionToken, ChatConversation, ChatMessage
+from .models import UserProfile, UserMatchPreference, UserMatch, UserConnection, PrivatePerson, CompatibilityScore, CompatibilityTransaction, AuthActionToken, ChatConversation, ChatMessage, SearieConversation, SearieMessage
 from .serializers import (
     RegisterSerializer, UserProfileSerializer, UserMatchPreferenceSerializer, PrivatePersonSerializer,
     UserMatchSerializer, UserConnectionSerializer, UserConnectionRequestSerializer,
     CompatibilityScoreSerializer, CompatibilityRequestSerializer,
     CompatibilityTransactionSerializer,
     ChatConversationSerializer, ChatMessageSerializer, ChatMessageCreateSerializer,
+    SearieConversationCreateSerializer, SearieConversationSerializer, SearieMessageCreateSerializer, SearieMessageSerializer,
 )
 from .serializers import (
     CheckoutSessionConfirmSerializer,
@@ -35,6 +37,8 @@ from .serializers import (
 from .serializers import EmailTokenObtainPairSerializer
 from .serializers import VerifyEmailSerializer, EmailAddressSerializer, ResetPasswordSerializer
 from .astrology_service import AstrologyService
+from .searie.payload import build_searie_payload
+from .searie.service import DEFAULT_OPENER, SearieProviderError, reply as searie_reply, summarize as summarize_searie_context
 from .stripe import (
     finalize_checkout_session,
     get_checkout_urls,
@@ -44,6 +48,57 @@ from .stripe import (
 import logging
 logger = logging.getLogger(__name__)
 User = get_user_model()
+
+
+class SearieRateThrottle(UserRateThrottle):
+    scope = 'searie'
+
+
+def store_searie_usage(message, provider_response):
+    message.input_tokens = provider_response.input_tokens
+    message.cache_read_input_tokens = provider_response.cache_read_input_tokens
+    message.cache_creation_input_tokens = provider_response.cache_creation_input_tokens
+    message.output_tokens = provider_response.output_tokens
+    message.estimated_cost_usd = provider_response.estimated_cost_usd
+    message.save(update_fields=[
+        'input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens',
+        'estimated_cost_usd',
+    ])
+
+
+def searie_context_for_reply(conversation):
+    """Return compact memory plus recent turns, preserving the full transcript in DB."""
+    messages = list(conversation.messages.order_by('created_at', 'id'))
+    recent_limit = max(2, settings.SEARIE_RECENT_MESSAGE_LIMIT)
+    recent_start = max(0, len(messages) - recent_limit)
+    # Anthropic histories must begin with a user turn. Keep its paired context.
+    if recent_start and messages[recent_start].role != 'user':
+        recent_start -= 1
+    older_messages = messages[:recent_start]
+    last_summarized_id = conversation.summary_through_message_id or 0
+    unsummarized = [message for message in older_messages if message.id > last_summarized_id]
+
+    summary_updated = False
+    if len(unsummarized) >= settings.SEARIE_SUMMARY_TRIGGER_MESSAGES:
+        summary_response = summarize_searie_context(
+            previous_summary=conversation.context_summary,
+            messages=[{'role': message.role, 'content': message.content} for message in unsummarized],
+        )
+        conversation.context_summary = summary_response.text
+        conversation.summary_through_message_id = older_messages[-1].id
+        conversation.save(update_fields=['context_summary', 'summary_through_message_id', 'updated_at'])
+        summary_updated = True
+
+    # Turns not yet folded into memory remain verbatim, so no information is
+    # lost between periodic summary refreshes.
+    history_messages = messages[recent_start:]
+    if conversation.context_summary and unsummarized and not summary_updated:
+        history_messages = unsummarized + history_messages
+
+    return (
+        conversation.context_summary,
+        [{'role': message.role, 'content': message.content} for message in history_messages],
+    )
 
 
 def chat_user_group_name(user_id):
@@ -867,6 +922,84 @@ class CompatibilityViewSet(viewsets.ViewSet):
         qs      = CompatibilityScore.objects.filter(user=profile).order_by('-overall_score')[:limit]
         return Response(CompatibilityScoreSerializer(qs, many=True, context={'request': request}).data)
     
+
+class SearieConversationViewSet(viewsets.ModelViewSet):
+    """Persistent, authenticated conversations with the server-side SEARIE agent."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [SearieRateThrottle]
+    serializer_class = SearieConversationSerializer
+
+    def get_queryset(self):
+        profile = get_object_or_404(UserProfile, user=self.request.user)
+        return SearieConversation.objects.filter(owner=profile).select_related('compatibility_score')
+
+    def create(self, request):
+        request_serializer = SearieConversationCreateSerializer(data=request.data)
+        request_serializer.is_valid(raise_exception=True)
+        data = request_serializer.validated_data
+        profile = get_object_or_404(UserProfile, user=request.user)
+        compatibility_score = get_object_or_404(
+            CompatibilityScore.objects.select_related('user__user', 'matched_user__user', 'matched_private_person'),
+            id=data['compatibility_score_id'], user=profile,
+        )
+        try:
+            payload = build_searie_payload(
+                compatibility_score,
+                relationship_context=data['relationship_context'],
+                relationship_notes=data.get('relationship_notes', ''),
+            )
+            conversation = SearieConversation.objects.create(
+                owner=profile, compatibility_score=compatibility_score,
+                relationship_context=data['relationship_context'],
+                relationship_notes=data.get('relationship_notes', ''), payload_snapshot=payload,
+            )
+            opener = SearieMessage.objects.create(
+                conversation=conversation, role='user', content=DEFAULT_OPENER, is_internal=True,
+            )
+            provider_response = searie_reply(
+                couple=payload,
+                history=[{'role': opener.role, 'content': opener.content}],
+                initial=True,
+            )
+            assistant_message = SearieMessage.objects.create(
+                conversation=conversation, role='assistant', content=provider_response.text,
+            )
+            store_searie_usage(assistant_message, provider_response)
+        except (SearieProviderError, ImproperlyConfigured) as exc:
+            if 'conversation' in locals():
+                conversation.delete()
+            return Response({'detail': str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except ValidationError as exc:
+            return Response({'detail': exc.messages}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            SearieConversationSerializer(conversation, context={'request': request}).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    @action(detail=True, methods=['post'])
+    def messages(self, request, pk=None):
+        conversation = self.get_object()
+        request_serializer = SearieMessageCreateSerializer(data=request.data)
+        request_serializer.is_valid(raise_exception=True)
+        user_message = SearieMessage.objects.create(
+            conversation=conversation, role='user', content=request_serializer.validated_data['content'],
+        )
+        try:
+            summary, history = searie_context_for_reply(conversation)
+            provider_response = searie_reply(
+                couple=conversation.payload_snapshot, history=history, summary=summary,
+            )
+        except (SearieProviderError, ImproperlyConfigured) as exc:
+            user_message.delete()
+            return Response({'detail': str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        assistant_message = SearieMessage.objects.create(
+            conversation=conversation, role='assistant', content=provider_response.text,
+        )
+        store_searie_usage(assistant_message, provider_response)
+        conversation.save(update_fields=['updated_at'])
+        return Response(SearieMessageSerializer(assistant_message).data, status=status.HTTP_201_CREATED)
+
 
 class PlanViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]

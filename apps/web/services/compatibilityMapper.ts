@@ -273,3 +273,9 @@ export const normalizeCompatibilityResults = (
       raw,
     };
   });
+
+export const getCompatibilityScoreId = (result: StoredCompatibilityResult): number | null => {
+  const value = result.raw.id;
+  const id = typeof value === "number" ? value : Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};

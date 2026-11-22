@@ -1,8 +1,9 @@
 from django.contrib import admin
+from django.db.models import Count, Sum
 from .models import (
     UserProfile, UserMatchPreference, UserMatch, UserConnection, PrivatePerson, CompatibilityScore,
     CompatibilityTransaction, CompatibilityParameter, FeatureFlag, UserPlan,
-    PaymentRecord, AuthActionToken, ChatConversation, ChatMessage,
+    PaymentRecord, AuthActionToken, ChatConversation, ChatMessage, SearieConversation, SearieMessage,
 )
 
 
@@ -68,6 +69,93 @@ class ChatMessageAdmin(admin.ModelAdmin):
     search_fields = ('sender__user__email', 'receiver__user__email', 'body', 'client_message_id')
     readonly_fields = ('conversation', 'sender', 'receiver', 'body', 'client_message_id', 'created_at', 'deleted_at')
     list_select_related = ('conversation', 'sender__user', 'receiver__user')
+
+
+class SearieMessageInline(admin.TabularInline):
+    model = SearieMessage
+    extra = 0
+    can_delete = False
+    fields = (
+        'created_at', 'role', 'is_internal', 'content', 'input_tokens',
+        'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens',
+        'estimated_cost_usd',
+    )
+    readonly_fields = fields
+    ordering = ('created_at', 'id')
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SearieConversation)
+class SearieConversationAdmin(admin.ModelAdmin):
+    """Read-only audit view for SEARIE conversations and their API usage."""
+
+    list_display = (
+        'id', 'owner', 'compatibility_score', 'relationship_context', 'message_count',
+        'total_estimated_cost', 'created_at', 'updated_at',
+    )
+    list_filter = ('relationship_context', 'created_at', 'updated_at')
+    search_fields = (
+        'owner__user__email', 'owner__user__username', 'relationship_notes',
+        'context_summary',
+    )
+    readonly_fields = (
+        'owner', 'compatibility_score', 'relationship_context', 'relationship_notes',
+        'payload_snapshot', 'context_summary', 'summary_through_message_id',
+        'created_at', 'updated_at', 'total_estimated_cost',
+    )
+    fields = readonly_fields
+    inlines = (SearieMessageInline,)
+    list_select_related = ('owner__user', 'compatibility_score')
+    ordering = ('-updated_at', '-id')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            total_cost=Sum('messages__estimated_cost_usd'),
+            total_messages=Count('messages'),
+        )
+
+    @admin.display(description='Messages')
+    def message_count(self, obj):
+        return obj.total_messages
+
+    @admin.display(description='Estimated cost (USD)', ordering='total_cost')
+    def total_estimated_cost(self, obj):
+        return obj.total_cost or 0
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SearieMessage)
+class SearieMessageAdmin(admin.ModelAdmin):
+    """Dedicated searchable message and token/cost audit view."""
+
+    list_display = (
+        'id', 'conversation', 'role', 'is_internal', 'input_tokens',
+        'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens',
+        'estimated_cost_usd', 'created_at',
+    )
+    list_filter = ('role', 'is_internal', 'created_at')
+    search_fields = ('conversation__owner__user__email', 'content')
+    readonly_fields = (
+        'conversation', 'role', 'content', 'is_internal', 'input_tokens',
+        'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens',
+        'estimated_cost_usd', 'created_at',
+    )
+    fields = readonly_fields
+    list_select_related = ('conversation', 'conversation__owner__user')
+    ordering = ('-created_at', '-id')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(PrivatePerson)

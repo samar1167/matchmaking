@@ -8,6 +8,7 @@ import {
   PrivatePersonForm,
 } from "@/components/private-persons/private-person-form";
 import { PrivatePersonCard } from "@/components/private-persons/private-person-card";
+import { SearieChatDialog } from "@/components/searie/searie-chat-dialog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import {
   CompatibilityScoreLine,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/compatibility-score";
 import { usePlanAccess } from "@/hooks/usePlanAccess";
 import { compatibilityService } from "@/services/compatibilityService";
-import { normalizeCompatibilityResults } from "@/services/compatibilityMapper";
+import { getCompatibilityScoreId, normalizeCompatibilityResults } from "@/services/compatibilityMapper";
 import { privatePersonsService } from "@/services/privatePersonsService";
 import { useResultsStore, type StoredCompatibilityResult } from "@/store/resultsStore";
 import type { ApiErrorResponse } from "@/types/common";
@@ -153,10 +154,12 @@ function LockedParameterValue({ value }: { value: string }) {
 
 function CompatibilityDetailsDialog({
   onClose,
+  onAskSearie,
   parameters,
   result,
 }: {
   onClose: () => void;
+  onAskSearie: () => void;
   parameters: PlanParameters;
   result: StoredCompatibilityResult;
 }) {
@@ -291,6 +294,15 @@ function CompatibilityDetailsDialog({
             </Link>
           </div>
         ) : null}
+        <div className="mt-5 border-t border-[#EABFB9] pt-5">
+          <button
+            className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#901214] px-5 text-sm font-bold text-white transition hover:bg-[#961116]"
+            type="button"
+            onClick={onAskSearie}
+          >
+            Ask SEARIE about this match
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -398,6 +410,7 @@ export function PrivatePersonsManager() {
   const [detailResult, setDetailResult] = useState<StoredCompatibilityResult | null>(
     null,
   );
+  const [searieScore, setSearieScore] = useState<{ id: number; personName: string } | null>(null);
   const [isCreatePending, setIsCreatePending] = useState(false);
   const [isEditPending, setIsEditPending] = useState(false);
   const [isDeletePending, setIsDeletePending] = useState(false);
@@ -703,10 +716,22 @@ export function PrivatePersonsManager() {
       {selectedDetailResult ? (
         <CompatibilityDetailsDialog
           onClose={() => setDetailResult(null)}
+          onAskSearie={() => {
+            const scoreId = getCompatibilityScoreId(selectedDetailResult);
+            if (scoreId) {
+              setSearieScore({ id: scoreId, personName: selectedDetailResult.personName });
+            }
+          }}
           parameters={parameters}
           result={selectedDetailResult}
         />
       ) : null}
+      <SearieChatDialog
+        compatibilityScoreId={searieScore?.id ?? null}
+        open={Boolean(searieScore)}
+        personName={searieScore?.personName ?? "this person"}
+        onClose={() => setSearieScore(null)}
+      />
     </main>
   );
 }

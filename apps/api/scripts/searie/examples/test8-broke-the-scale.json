@@ -1,0 +1,37 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "Joanne",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "Paul",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "married",
+  "scores": {
+    "total_relationship": 99,
+    "long_term": 300,
+    "waity": 112,
+    "core_connection": {
+      "total_percent": 90
+    },
+    "hsw": {
+      "percent": 0
+    },
+    "chemistry": 100,
+    "danger_meter": 29,
+    "karmic_baggage_difference": 99,
+    "karmic_glue": {
+      "percent": 177
+    },
+    "sizzle": {
+      "raw": 161,
+      "long_term": 101
+    }
+  },
+  "dealmakers": [],
+  "dealbreakers": []
+}

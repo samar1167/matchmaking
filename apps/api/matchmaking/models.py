@@ -317,8 +317,11 @@ class ChatMessage(models.Model):
 
 
 class PrivatePerson(models.Model):
+    GENDER_CHOICES = UserProfile.GENDER_CHOICES
+
     owner          = models.ForeignKey(User, on_delete=models.CASCADE, related_name='private_persons')
     name           = models.CharField(max_length=255)
+    gender         = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
     nickname       = models.CharField(max_length=100, blank=True)
     notes          = models.TextField(blank=True)
     date_of_birth  = models.DateField()
@@ -382,6 +385,46 @@ class CompatibilityScore(models.Model):
 
     def is_private_match(self):
         return self.matched_private_person is not None
+
+
+class SearieConversation(models.Model):
+    CONTEXT_CHOICES = [
+        ('dating', 'Dating'), ('committed', 'Committed'), ('married', 'Married'),
+        ('past', 'Past'), ('prospective', 'Prospective'),
+    ]
+
+    owner = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='searie_conversations')
+    compatibility_score = models.ForeignKey(CompatibilityScore, on_delete=models.CASCADE, related_name='searie_conversations')
+    relationship_context = models.CharField(max_length=20, choices=CONTEXT_CHOICES, default='prospective')
+    relationship_notes = models.TextField(blank=True)
+    payload_snapshot = models.JSONField()
+    context_summary = models.TextField(blank=True)
+    summary_through_message_id = models.BigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at', '-id']
+        indexes = [models.Index(fields=['owner', '-updated_at'], name='searie_owner_updated_idx')]
+
+
+class SearieMessage(models.Model):
+    ROLE_CHOICES = [('user', 'User'), ('assistant', 'Assistant')]
+
+    conversation = models.ForeignKey(SearieConversation, on_delete=models.CASCADE, related_name='messages')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES)
+    content = models.TextField()
+    is_internal = models.BooleanField(default=False)
+    input_tokens = models.PositiveIntegerField(null=True, blank=True)
+    cache_read_input_tokens = models.PositiveIntegerField(null=True, blank=True)
+    cache_creation_input_tokens = models.PositiveIntegerField(null=True, blank=True)
+    output_tokens = models.PositiveIntegerField(null=True, blank=True)
+    estimated_cost_usd = models.DecimalField(max_digits=12, decimal_places=8, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        indexes = [models.Index(fields=['conversation', 'created_at'], name='searie_message_created_idx')]
     
 
 class CompatibilityTransaction(models.Model):

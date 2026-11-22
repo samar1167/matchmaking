@@ -1,0 +1,30 @@
+{
+  "chart_type": "NT",
+  "person_a": {
+    "name": "P",
+    "sex": "F",
+    "birth_time_known": false
+  },
+  "person_b": {
+    "name": "Q",
+    "sex": "M",
+    "birth_time_known": false
+  },
+  "relationship_context": "married",
+  "scores": {
+    "total_relationship": 85,
+    "durability": 118,
+    "compatibility": 75,
+    "sizzle": {
+      "raw": 54,
+      "long_term": 54
+    },
+    "yoni": {
+      "moon": 37
+    },
+    "obstacles": {
+      "fate_denies": 0,
+      "breakup_meter": 185
+    }
+  }
+}

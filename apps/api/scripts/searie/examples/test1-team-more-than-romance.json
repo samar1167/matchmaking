@@ -1,0 +1,102 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "Anna",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "Ben",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "dating",
+  "relationship_length_years": null,
+  "scores": {
+    "total_relationship": 73,
+    "long_term": 33,
+    "waity": 40,
+    "waity_houses": [
+      {
+        "house": 9,
+        "score": 5.5
+      },
+      {
+        "house": 6,
+        "score": 4.0
+      },
+      {
+        "house": 7,
+        "score": 4.0
+      },
+      {
+        "house": 2,
+        "score": 3.0
+      }
+    ],
+    "core_connection": {
+      "total_percent": 51,
+      "total_points": 0.4,
+      "parts": {
+        "moon": -4.3,
+        "ascendant": -3.9,
+        "venus": 8,
+        "sun": -2.4
+      }
+    },
+    "karmic_glue": {
+      "points": 52.3,
+      "grid": {
+        "intensity": {
+          "total": 21.3,
+          "identity": 13.1,
+          "love": 8.2
+        },
+        "deja_vu": {
+          "total": 11.6,
+          "identity": 5.8,
+          "heart": 5.8
+        },
+        "lightning": {
+          "total": 8.5,
+          "love": 5.0
+        },
+        "craving": {
+          "total": 2.9
+        },
+        "enchantment": {
+          "total": 1.5
+        }
+      }
+    },
+    "chemistry": 61,
+    "hsw": {
+      "total_points": 21.6,
+      "percent": 100,
+      "ju_total": 21.6,
+      "sa_total": -2.5
+    }
+  },
+  "dealmakers": [
+    {
+      "title": "Relationship Material",
+      "points": 0.5
+    },
+    {
+      "title": "Butterflies",
+      "points": 0.5
+    },
+    {
+      "title": "Wind Beneath My Wings",
+      "points": 0.5
+    }
+  ],
+  "dealbreakers": [
+    {
+      "title": "Obstacles",
+      "points": 1.0
+    }
+  ],
+  "dealmaker_total": 1.5,
+  "dealbreaker_total": 1.0
+}

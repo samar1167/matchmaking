@@ -4,7 +4,7 @@ from .views import (
     RegisterView, LoginView, LogoutView, ChangePasswordView,
     VerifyEmailView, ResendVerificationView, ForgotPasswordView, ResetPasswordView,
     UserProfileViewSet, UserMatchPreferenceViewSet, UserMatchViewSet, PrivatePersonViewSet,
-    UserConnectionViewSet, ChatConversationViewSet, ChatUnreadCountView, CompatibilityViewSet, PlanViewSet,
+    UserConnectionViewSet, ChatConversationViewSet, ChatUnreadCountView, CompatibilityViewSet, PlanViewSet, SearieConversationViewSet,
     stripe_webhook,
 )
 
@@ -16,6 +16,7 @@ router.register(r'connections',     UserConnectionViewSet, basename='connection'
 router.register(r'chat/conversations', ChatConversationViewSet, basename='chat-conversation')
 router.register(r'private-persons', PrivatePersonViewSet, basename='private-person')
 router.register(r'compatibility',   CompatibilityViewSet, basename='compatibility')
+router.register(r'searie/conversations', SearieConversationViewSet, basename='searie-conversation')
 router.register(r'plan',            PlanViewSet,          basename='plan')
 
 urlpatterns = [

@@ -6,4 +6,5 @@ export { matchPreferencesService } from "@/services/matchPreferencesService";
 export { planService } from "@/services/planService";
 export { privatePersonsService } from "@/services/privatePersonsService";
 export { profileService } from "@/services/profileService";
+export { searieService } from "@/services/searieService";
 export { userMatchService } from "@/services/userMatchService";

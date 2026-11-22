@@ -1,0 +1,74 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "R",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "S",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "scores": {
+    "total_relationship": 64,
+    "long_term": 40,
+    "karmic_glue": {
+      "percent": 68
+    },
+    "waity": 75,
+    "waity_houses": [
+      {
+        "house": 6,
+        "score": 5.0
+      },
+      {
+        "house": 5,
+        "score": 3.5
+      },
+      {
+        "house": 7,
+        "score": 3.5
+      },
+      {
+        "house": 2,
+        "score": 3.0
+      },
+      {
+        "house": 3,
+        "score": 1
+      },
+      {
+        "house": 10,
+        "score": 1
+      },
+      {
+        "house": 11,
+        "score": 1
+      }
+    ],
+    "sizzle": {
+      "raw": 205,
+      "long_term": 132
+    },
+    "yoni": {
+      "total": 37,
+      "lagna": 37
+    },
+    "core_connection": {
+      "total_percent": 50
+    },
+    "hsw": {
+      "percent": 47
+    },
+    "chemistry": 80,
+    "habits_schedules": 65,
+    "karmic_baggage_difference": 92,
+    "obstacles": {
+      "breakup_meter": 45,
+      "fate_denies": 0
+    }
+  },
+  "dealmaker_total": 1,
+  "dealbreaker_total": 3.5
+}

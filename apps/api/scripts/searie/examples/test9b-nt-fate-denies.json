@@ -1,0 +1,28 @@
+{
+  "chart_type": "NT",
+  "person_a": {
+    "name": "Gita",
+    "sex": "F",
+    "birth_time_known": false
+  },
+  "person_b": {
+    "name": "Hari",
+    "sex": "M",
+    "birth_time_known": false
+  },
+  "relationship_context": "past",
+  "relationship_notes": "arranged marriage",
+  "scores": {
+    "total_relationship": 47,
+    "durability": 0,
+    "compatibility": 79,
+    "sizzle": {
+      "raw": 65,
+      "long_term": 39
+    },
+    "obstacles": {
+      "fate_denies": 142,
+      "breakup_meter": 0
+    }
+  }
+}

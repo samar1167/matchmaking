@@ -1,0 +1,133 @@
+{
+  "couples": [
+    {
+      "label": "Ex",
+      "chart_type": "T",
+      "relationship_context": "past",
+      "relationship_length_years": 4,
+      "scores": {
+        "total_relationship": 73,
+        "long_term": 33,
+        "karmic_glue": {
+          "percent": 65
+        },
+        "waity": 40,
+        "waity_houses": [
+          {
+            "house": 9,
+            "score": 5.5
+          },
+          {
+            "house": 6,
+            "score": 4.0
+          },
+          {
+            "house": 7,
+            "score": 4.0
+          },
+          {
+            "house": 2,
+            "score": 3.0
+          },
+          {
+            "house": 8,
+            "score": 1
+          },
+          {
+            "house": 12,
+            "score": 0.5
+          }
+        ],
+        "sizzle": {
+          "raw": 64,
+          "long_term": 67
+        },
+        "yoni": {
+          "total": 60,
+          "lagna": 37
+        },
+        "core_connection": {
+          "total_percent": 51
+        },
+        "hsw": {
+          "percent": 100
+        },
+        "chemistry": 61,
+        "habits_schedules": 47,
+        "karmic_baggage_difference": 95,
+        "obstacles": {
+          "breakup_meter": 0,
+          "fate_denies": 0
+        }
+      },
+      "dealmaker_total": 1.5,
+      "dealbreaker_total": 1
+    },
+    {
+      "label": "New partner",
+      "chart_type": "T",
+      "relationship_context": "dating",
+      "scores": {
+        "total_relationship": 86,
+        "long_term": 86,
+        "karmic_glue": {
+          "percent": 5
+        },
+        "waity": 118,
+        "waity_houses": [
+          {
+            "house": 4,
+            "score": 5.5
+          },
+          {
+            "house": 1,
+            "score": 4.5
+          },
+          {
+            "house": 11,
+            "score": 2.5
+          },
+          {
+            "house": 6,
+            "score": 1.5
+          },
+          {
+            "house": 7,
+            "score": 1.5
+          },
+          {
+            "house": 10,
+            "score": 1.5
+          },
+          {
+            "house": 2,
+            "score": 1
+          }
+        ],
+        "sizzle": {
+          "raw": 150,
+          "long_term": 120
+        },
+        "yoni": {
+          "total": 37,
+          "lagna": 37
+        },
+        "core_connection": {
+          "total_percent": 57
+        },
+        "hsw": {
+          "percent": 100
+        },
+        "chemistry": 100,
+        "habits_schedules": 21,
+        "karmic_baggage_difference": 87,
+        "obstacles": {
+          "breakup_meter": 0,
+          "fate_denies": 0
+        }
+      },
+      "dealmaker_total": 4.5,
+      "dealbreaker_total": 0
+    }
+  ]
+}

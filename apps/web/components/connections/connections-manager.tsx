@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { ChatDialog } from "@/components/chat/chat-dialog";
+import { SearieChatDialog } from "@/components/searie/searie-chat-dialog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import {
   isMissingProfileError,
@@ -25,7 +26,7 @@ import { useChatConversationUnreadCounts } from "@/hooks/useChatNotifications";
 import { usePlanAccess } from "@/hooks/usePlanAccess";
 import { cn } from "@/lib/cn";
 import { compatibilityService } from "@/services/compatibilityService";
-import { normalizeCompatibilityResults } from "@/services/compatibilityMapper";
+import { getCompatibilityScoreId, normalizeCompatibilityResults } from "@/services/compatibilityMapper";
 import { connectionService } from "@/services/connectionService";
 import { profileService } from "@/services/profileService";
 import { useAuthStore } from "@/store/authStore";
@@ -439,10 +440,12 @@ function LockedParameterValue({ value }: { value: string }) {
 
 function CompatibilityDetailsDialog({
   onClose,
+  onAskSearie,
   parameters,
   result,
 }: {
   onClose: () => void;
+  onAskSearie: () => void;
   parameters: PlanParameters;
   result: StoredCompatibilityResult;
 }) {
@@ -577,6 +580,15 @@ function CompatibilityDetailsDialog({
             </Link>
           </div>
         ) : null}
+        <div className="mt-5 border-t border-[#EABFB9] pt-5">
+          <button
+            className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#901214] px-5 text-sm font-bold text-white transition hover:bg-[#961116]"
+            type="button"
+            onClick={onAskSearie}
+          >
+            Ask SEARIE about this match
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -922,6 +934,7 @@ export function ConnectionsManager() {
   const [detailResult, setDetailResult] = useState<StoredCompatibilityResult | null>(
     null,
   );
+  const [searieScore, setSearieScore] = useState<{ id: number; personName: string } | null>(null);
   const { getUnreadForConnection, markConversationRead } =
     useChatConversationUnreadCounts();
 
@@ -1503,10 +1516,22 @@ export function ConnectionsManager() {
         {detailResult ? (
           <CompatibilityDetailsDialog
             onClose={() => setDetailResult(null)}
+            onAskSearie={() => {
+              const scoreId = getCompatibilityScoreId(detailResult);
+              if (scoreId) {
+                setSearieScore({ id: scoreId, personName: detailResult.personName });
+              }
+            }}
             parameters={parameters}
             result={detailResult}
           />
         ) : null}
+        <SearieChatDialog
+          compatibilityScoreId={searieScore?.id ?? null}
+          open={Boolean(searieScore)}
+          personName={searieScore?.personName ?? "this person"}
+          onClose={() => setSearieScore(null)}
+        />
       </div>
     </main>
   );

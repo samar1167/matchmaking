@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from datetime import timedelta
@@ -98,6 +99,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10,
+    'DEFAULT_THROTTLE_RATES': {'searie': config('SEARIE_RATE_LIMIT', default='15/hour')},
 }
 
 SIMPLE_JWT = {
@@ -111,6 +113,21 @@ DILAANU_EMAIL = config('DILAANU_EMAIL', default='')
 DILAANU_BASE_URL = config('DILAANU_BASE_URL', default='')
 DILAANU_PUBLIC_KEY = config('DILAANU_PUBLIC_KEY', default='')
 DILAANU_SECRET_KEY = config('DILAANU_SECRET_KEY', default='')
+ANTHROPIC_API_KEY = config('ANTHROPIC_API_KEY', default='')
+ANTHROPIC_MODEL = config('ANTHROPIC_MODEL', default='claude-sonnet-4-6')
+# Summaries are constrained, mechanical work; use Haiku unless deliberately overridden.
+ANTHROPIC_SUMMARY_MODEL = config('ANTHROPIC_SUMMARY_MODEL', default='claude-haiku-4-5')
+# USD per million tokens. Keep this mapping aligned with the configured model IDs.
+SEARIE_MODEL_PRICING = config('SEARIE_MODEL_PRICING', default=json.dumps({
+    'claude-sonnet-4-6': {'input': 3, 'output': 15},
+    'claude-haiku-4-5': {'input': 1, 'output': 5},
+}), cast=json.loads)
+SEARIE_INITIAL_MAX_TOKENS = config('SEARIE_INITIAL_MAX_TOKENS', default=450, cast=int)
+SEARIE_REPLY_MAX_TOKENS = config('SEARIE_REPLY_MAX_TOKENS', default=350, cast=int)
+SEARIE_SUMMARY_MAX_TOKENS = config('SEARIE_SUMMARY_MAX_TOKENS', default=300, cast=int)
+SEARIE_RECENT_MESSAGE_LIMIT = config('SEARIE_RECENT_MESSAGE_LIMIT', default=12, cast=int)
+SEARIE_SUMMARY_TRIGGER_MESSAGES = config('SEARIE_SUMMARY_TRIGGER_MESSAGES', default=8, cast=int)
+SEARIE_TIMEOUT_SECONDS = config('SEARIE_TIMEOUT_SECONDS', default=120, cast=int)
 USE_AWS_SES_EMAIL = config('USE_AWS_SES_EMAIL', default=False, cast=bool)
 EMAIL_BACKEND = (
     'matchmaking.email_backend.SESBoto3EmailBackend'

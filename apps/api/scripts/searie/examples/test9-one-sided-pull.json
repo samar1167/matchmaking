@@ -1,0 +1,34 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "Gita",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "Hari",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "past",
+  "relationship_notes": "arranged marriage",
+  "scores": {
+    "total_relationship": 46,
+    "long_term": 53,
+    "waity": 82,
+    "core_connection": {
+      "total_percent": 54
+    },
+    "hsw": {
+      "percent": 3
+    },
+    "chemistry": 100,
+    "danger_meter": 0,
+    "karmic_baggage_difference": 92,
+    "karmic_glue": {
+      "percent": 157
+    }
+  },
+  "dealmaker_total": 2.5,
+  "dealbreaker_total": 3
+}

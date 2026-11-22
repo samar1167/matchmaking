@@ -12,7 +12,7 @@ from .astrology_service import AstrologyService
 from .models import (
     UserProfile, UserMatchPreference, UserMatch, UserConnection, PrivatePerson, CompatibilityScore, CompatibilityParameter,
     CompatibilityTransaction,
-    PaymentRecord, UserPlan, AuthActionToken, ChatConversation, ChatMessage,
+    PaymentRecord, UserPlan, AuthActionToken, ChatConversation, ChatMessage, SearieConversation, SearieMessage,
 )
 
 User = get_user_model()
@@ -571,7 +571,7 @@ class ChatConversationSerializer(serializers.ModelSerializer):
 class PrivatePersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = PrivatePerson
-        fields = ('id', 'name', 'nickname', 'notes', 'date_of_birth', 'time_of_birth', 'place_of_birth', 'latitude', 'longitude', 'timezone', 'created_at', 'updated_at')
+        fields = ('id', 'name', 'gender', 'nickname', 'notes', 'date_of_birth', 'time_of_birth', 'place_of_birth', 'latitude', 'longitude', 'timezone', 'created_at', 'updated_at')
         read_only_fields = ('id', 'created_at', 'updated_at')
 
     def create(self, validated_data):
@@ -612,6 +612,45 @@ class CompatibilityRequestSerializer(serializers.Serializer):
         if has_user == has_private:
             raise serializers.ValidationError("Provide exactly one of 'matched_user_id' or 'matched_private_person_id'.")
         return data
+
+
+MAX_SEARIE_MESSAGE_LENGTH = 4000
+
+
+class SearieConversationCreateSerializer(serializers.Serializer):
+    compatibility_score_id = serializers.IntegerField()
+    relationship_context = serializers.ChoiceField(
+        choices=SearieConversation.CONTEXT_CHOICES, default='prospective', required=False,
+    )
+    relationship_notes = serializers.CharField(max_length=2000, required=False, allow_blank=True, trim_whitespace=True)
+
+
+class SearieMessageCreateSerializer(serializers.Serializer):
+    content = serializers.CharField(max_length=MAX_SEARIE_MESSAGE_LENGTH, trim_whitespace=True)
+
+    def validate_content(self, value):
+        if not value:
+            raise serializers.ValidationError('Message content cannot be empty.')
+        return value.replace('\r\n', '\n').replace('\r', '\n')
+
+
+class SearieMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SearieMessage
+        fields = ('id', 'role', 'content', 'created_at')
+        read_only_fields = fields
+
+
+class SearieConversationSerializer(serializers.ModelSerializer):
+    messages = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SearieConversation
+        fields = ('id', 'compatibility_score', 'relationship_context', 'relationship_notes', 'messages', 'created_at', 'updated_at')
+        read_only_fields = ('id', 'compatibility_score', 'messages', 'created_at', 'updated_at')
+
+    def get_messages(self, obj):
+        return SearieMessageSerializer(obj.messages.filter(is_internal=False), many=True).data
 
 class CompatibilityParameterSerializer(serializers.ModelSerializer):
     class Meta:

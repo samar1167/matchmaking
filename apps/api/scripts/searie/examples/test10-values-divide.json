@@ -1,0 +1,68 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "Ivy",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "Jon",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "past",
+  "scores": {
+    "total_relationship": 91,
+    "long_term": 135,
+    "waity": 95,
+    "waity_houses": [
+      {
+        "house": 11,
+        "score": 8.0
+      },
+      {
+        "house": 9,
+        "score": 2.5
+      },
+      {
+        "house": 1,
+        "score": 2
+      },
+      {
+        "house": 7,
+        "score": 2
+      },
+      {
+        "house": 12,
+        "score": 1.5
+      },
+      {
+        "house": 2,
+        "score": 1
+      },
+      {
+        "house": 10,
+        "score": 1
+      }
+    ],
+    "core_connection": {
+      "total_percent": 100,
+      "parts": {
+        "sun": -7.5
+      }
+    },
+    "hsw": {
+      "percent": 72
+    },
+    "chemistry": 100,
+    "danger_meter": 36,
+    "karmic_baggage_difference": 49,
+    "karmic_glue": {
+      "percent": 191
+    },
+    "sizzle": {
+      "raw": 144,
+      "long_term": 146
+    }
+  }
+}

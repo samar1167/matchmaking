@@ -1,0 +1,40 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "G",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "K",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "committed",
+  "relationship_length_years": 43,
+  "scores": {
+    "total_relationship": 78,
+    "long_term": 60,
+    "waity": 103,
+    "core_connection": {
+      "total_percent": 100
+    },
+    "hsw": {
+      "percent": 11
+    },
+    "chemistry": 40,
+    "danger_meter": 82,
+    "karmic_baggage_difference": 9,
+    "karmic_glue": {
+      "percent": 67
+    },
+    "obstacles": {
+      "fate_denies": 0
+    },
+    "sizzle": {
+      "best_sex_checkmark": true
+    }
+  },
+  "dealmaker_total": 2,
+  "dealbreaker_total": 1.5
+}

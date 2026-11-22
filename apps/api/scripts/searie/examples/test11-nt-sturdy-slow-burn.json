@@ -1,0 +1,23 @@
+{
+  "chart_type": "NT",
+  "person_a": {
+    "name": "Kyra",
+    "sex": "F",
+    "birth_time_known": false
+  },
+  "person_b": {
+    "name": "Kevin",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "married",
+  "scores": {
+    "total_relationship": 65,
+    "durability": 104,
+    "compatibility": 41,
+    "sizzle": {
+      "raw": 65,
+      "long_term": 78
+    }
+  }
+}

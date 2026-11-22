@@ -21,6 +21,27 @@ Combined monorepo for the matchmaking backend and frontend.
 
 Frontend runs on `http://localhost:3047` and backend on `http://localhost:8047`.
 
+## SEARIE API
+
+SEARIE calls Anthropic only from the Django API. Configure these server-side variables in `apps/api/.env`:
+
+- `ANTHROPIC_API_KEY`
+- `ANTHROPIC_MODEL` (optional; defaults to `claude-sonnet-4-6`)
+- `ANTHROPIC_SUMMARY_MODEL` (optional; use a lower-cost Claude model for memory summaries)
+
+The frontend uses authenticated endpoints below. A conversation is bound to a compatibility result owned by the current user; its questions and answers are retained until the conversation is deleted.
+
+- `POST /api/searie/conversations/` with `compatibility_score_id`, and optionally `relationship_context` (`dating`, `committed`, `married`, `past`, or `prospective`) and `relationship_notes`. It returns the initial reading.
+- `GET /api/searie/conversations/{id}/` retrieves the visible history.
+- `POST /api/searie/conversations/{id}/messages/` with `{ "content": "..." }` returns the new assistant message.
+- `DELETE /api/searie/conversations/{id}/` permanently removes that conversation and its messages.
+
+Private-person records must now include `gender` (`male` or `female`) before a SEARIE reading can start. This prevents an unreliable chart ordering. Run the migration before using the endpoints:
+
+`python manage.py migrate`
+
+The API retains the full transcript. For token efficiency, older turns are compacted into durable conversation memory while the most recent turns remain verbatim; Anthropic prompt caching is enabled for both the fixed SEARIE context and active conversation prefix.
+
 ## Current AWS Deployment Decisions
 
 These are the deployment decisions currently chosen for the AWS rollout:

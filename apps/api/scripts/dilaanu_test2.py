@@ -5,7 +5,7 @@ import json
 
 # Configuration
 EMAIL = "samar1167@gmail.com"
-BASE_URL = 'https://dilaanupro.com'
+BASE_URL = 'https://dilaanupro.com' 
 PUBLIC_KEY = '1qqLcmNVTjjXKskeJJx8cx9O'
 SECRET_KEY = 'card group whatever rate same call court particular person purpose'
 
@@ -106,6 +106,11 @@ def test_detailed_compatibility():
     data = {'user': SAMPLE_USER, 'matches': [SAMPLE_MATCH]}
     return make_request('detailed-compatibility/', data)
 
+def test_lustr_compatibility():
+    """Test detailed compatibility endpoint"""
+    data = {'user': SAMPLE_USER, 'matches': [SAMPLE_MATCH]}
+    return make_request('lustr-compatibility/', data)
+
 def test_timing_compatibility():
     """Test timing compatibility endpoint"""
     data = {'user': SAMPLE_USER, 'matches': [SAMPLE_MATCH]}
@@ -129,6 +134,7 @@ def test_all_endpoints():
     # test_basic_compatibility()
     # test_roadvi_compatibility()
     test_detailed_compatibility()
+    # test_lustr_compatibility()
     # test_timing_compatibility()
     # test_dateore_bot_compatibility()
     

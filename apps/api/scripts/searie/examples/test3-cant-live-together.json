@@ -1,0 +1,37 @@
+{
+  "chart_type": "T",
+  "person_a": {
+    "name": "Eve",
+    "sex": "F",
+    "birth_time_known": true
+  },
+  "person_b": {
+    "name": "Finn",
+    "sex": "M",
+    "birth_time_known": true
+  },
+  "relationship_context": "past",
+  "scores": {
+    "total_relationship": 53,
+    "long_term": 76,
+    "waity": 0,
+    "core_connection": {
+      "total_percent": 84
+    },
+    "hsw": {
+      "percent": 22,
+      "total_points": -8.4
+    },
+    "chemistry": 100,
+    "karmic_glue": {
+      "percent": 127
+    },
+    "sizzle": {
+      "raw": 85,
+      "long_term": 60
+    },
+    "danger_meter": 54
+  },
+  "dealmakers": [],
+  "dealbreakers": []
+}
