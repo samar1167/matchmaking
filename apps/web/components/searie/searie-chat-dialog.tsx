@@ -8,6 +8,7 @@ import type {
   SearieConversation,
   SearieRelationshipContext,
 } from "@/types/searie";
+import { SearieReply } from "./searie-reply";
 
 const contextOptions: Array<{ value: SearieRelationshipContext; label: string }> = [
   { value: "prospective", label: "Considering / prospective" },
@@ -27,12 +28,9 @@ const errorMessage = (error: unknown, fallback: string) => {
     if (typeof detail === "string") {
       return detail;
     }
-    const firstFieldError = Object.entries(data).find(([, value]) => Array.isArray(value));
-    if (firstFieldError) {
-      const [field, errors] = firstFieldError;
-      if (Array.isArray(errors) && typeof errors[0] === "string") {
-        return `${field}: ${errors[0]}`;
-      }
+    const errors = Object.values(data).find(Array.isArray);
+    if (typeof errors?.[0] === "string") {
+      return errors[0];
     }
   }
   return fallback;
@@ -190,7 +188,11 @@ export function SearieChatDialog({
               {conversation.messages.map((message) => (
                 <div className={message.role === "assistant" ? "mr-8 rounded-2xl bg-[#fdf1f0] p-4 text-[#2d1718]" : "ml-8 rounded-2xl bg-[#901214] p-4 text-white"} key={message.id}>
                   <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] opacity-65">{message.role === "assistant" ? "SEARIE" : "You"}</p>
-                  <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
+                  {message.role === "assistant" ? (
+                    <SearieReply content={message.content} />
+                  ) : (
+                    <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
+                  )}
                 </div>
               ))}
             </div>

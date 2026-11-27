@@ -8,7 +8,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from io import BytesIO
 from pathlib import PurePosixPath
 from PIL import Image, ImageOps
-from .astrology_service import AstrologyService
+from .astrology_service import AstrologyService, lustr_parameter_scores
 from .models import (
     UserProfile, UserMatchPreference, UserMatch, UserConnection, PrivatePerson, CompatibilityScore, CompatibilityParameter,
     CompatibilityTransaction,
@@ -691,6 +691,23 @@ class ParameterResultSerializer(serializers.Serializer):
     locked = serializers.BooleanField()
 
 
+def _compatibility_parameters(score, *, is_paid, lustr_scores=None):
+    result = []
+    for param in CompatibilityParameter.objects.filter(is_active=True):
+        locked = not (param.is_free or is_paid)
+        if lustr_scores is not None and param.key in lustr_scores:
+            value = lustr_scores[param.key]
+        else:
+            value = getattr(score, param.key, None)
+        result.append({
+            'key': param.key,
+            'label': param.label,
+            'score': None if locked else value,
+            'locked': locked,
+        })
+    return result
+
+
 class CompatibilityScoreSerializer(serializers.ModelSerializer):
     # matched_user_email           = serializers.EmailField(source='matched_user.user.email', read_only=True)
     matched_user_name            = serializers.SerializerMethodField()
@@ -732,22 +749,9 @@ class CompatibilityScoreSerializer(serializers.ModelSerializer):
         return UserProfileSerializer(obj.matched_user, context=self.context).data['profile_picture_variants']
 
     def get_parameters(self, obj):
-        is_paid = obj.is_paid
-        params  = CompatibilityParameter.objects.filter(is_active=True)
-        result  = []
-        for param in params:
-            if hasattr(obj, param.key):
-                score = getattr(obj, param.key)
-            else:
-                score = None
-            locked = not (param.is_free or is_paid)
-            result.append({
-                'key':    param.key,
-                'label':  param.label,
-                'score':  None if locked else score,
-                'locked': locked,
-            })
-        return result
+        return _compatibility_parameters(
+            obj, is_paid=obj.is_paid, lustr_scores=lustr_parameter_scores(obj.api_response),
+        )
 
     def get_upgrade_required(self, obj):
         return not obj.is_paid
@@ -805,6 +809,9 @@ class CompatibilityTransactionSerializer(serializers.ModelSerializer):
 
     def get_parameters(self, obj):
         score = obj.compatibility_score
+        lustr_scores = lustr_parameter_scores(obj.api_response)
+        if lustr_scores is not None:
+            return _compatibility_parameters(score, is_paid=obj.is_paid, lustr_scores=lustr_scores)
         if score is None:
             return []
         return CompatibilityScoreSerializer(score, context=self.context).data.get('parameters', [])

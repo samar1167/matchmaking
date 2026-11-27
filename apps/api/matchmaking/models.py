@@ -359,6 +359,7 @@ class CompatibilityScore(models.Model):
     destiny                = models.FloatField(null=True, blank=True)
     friendship             = models.FloatField(null=True, blank=True)
     waity                  = models.FloatField(null=True, blank=True)
+    obstacles              = models.FloatField(null=True, blank=True)
     description            = models.TextField(blank=True)
     api_response           = models.JSONField(null=True, blank=True)
     created_at             = models.DateTimeField(auto_now_add=True)

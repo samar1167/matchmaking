@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { CompatibilitySnapshotCta } from "@/components/searie/compatibility-snapshot-cta";
 
 const reportMetrics = [
-  { label: "Understanding", value: 82, rating: "Very Good" },
+  { label: "Core Connection", value: 82, rating: "Very Good" },
   { label: "Durability", value: 95, rating: "Excellent" },
   { label: "Chemistry", value: 67, rating: "Good" },
   { label: "Sizzle", value: 40, rating: "Average" },
@@ -138,6 +139,8 @@ function CompatibilityReportCard() {
           </div>
         ))}
       </div>
+
+      <CompatibilitySnapshotCta href="/private-persons" />
 
       <div className="mt-6 rounded-lg border border-[#EABFB9] bg-[#fdf1f0] p-4">
         <p className="text-sm font-bold text-[#901214]">Key Insight</p>

@@ -11,12 +11,40 @@ from urllib.parse import urljoin
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
+from .searie.payload import normalize_lustr_result
+
 try:
     from timezonefinder import TimezoneFinder
 except ImportError:  # pragma: no cover - dependency is optional at import time
     TimezoneFinder = None
 
 logger = logging.getLogger(__name__)
+
+
+def lustr_parameter_scores(api_response):
+    """Read report scores from a stored Lustr result."""
+    if not isinstance(api_response, dict) or api_response.get('chart_type') not in ('T', 'NT'):
+        return None
+
+    scores = api_response.get('scores')
+    if not isinstance(scores, dict):
+        return None
+    timed = api_response['chart_type'] == 'T'
+    untimed_summary = (api_response.get('dilaanu') or {}).get('summaryNoTime')
+    untimed_durability = untimed_summary.get('durability') if isinstance(untimed_summary, dict) else None
+    return {
+        'compatibility': (
+            scores.get('core_connection', {}).get('total_percent') if timed
+            else scores.get('compatibility')
+        ),
+        'durability': untimed_durability if timed else scores.get('durability'),
+        'chemistry': scores.get('chemistry'),
+        'sizzle': scores.get('sizzle', {}).get('raw'),
+        'destiny': scores.get('karmic_glue', {}).get('percent'),
+        'friendship': scores.get('habits_schedules'),
+        'waity': scores.get('waity'),
+        'obstacles': scores.get('obstacles', {}).get('breakup_meter'),
+    }
 
 
 class AstrologyService:
@@ -49,7 +77,16 @@ class AstrologyService:
         target_birth = cls._birth_data(target)
 
         response_data = cls._call_api(user_birth, target_birth)
-        return cls._get_detailed_compatibility_data(response_data, target_birth['id'])
+        birth_time_known = {
+            'user': not user_birth['timeUnknown'],
+            'match': not target_birth['timeUnknown'],
+        }
+        compatibility = cls._get_lustr_compatibility_data(
+            response_data, target_birth['id'], timed=all(birth_time_known.values()),
+        )
+        if compatibility is not None:
+            compatibility['api_response']['birth_time_known'] = birth_time_known
+        return compatibility
 
     @classmethod
     def _generate_token(cls):
@@ -162,45 +199,39 @@ class AstrologyService:
             raise Exception(f"API request failed: {str(e)}")
         
     @classmethod
-    def _get_detailed_compatibility_data(cls, data, target_match_id):
-        # Extract user_matches from response
-        if data is None:
-            logger.warning("No user_matches found in response")
+    def _get_lustr_compatibility_data(cls, data, target_match_id, *, timed):
+        if not isinstance(data, dict) or data.get('success') is False:
             return None
-            
-        user_matches = data.get('result', {}).get('user_matches', [])
-        
-        if not user_matches:
-            logger.warning("No user_matches found in response")
+
+        user_matches = (data.get('result') or {}).get('user_matches') or []
+        match = next((match for match in user_matches if match.get('id') == target_match_id), None)
+        if match is None:
+            logger.warning("No Lustr result found for match %s", target_match_id)
             return None
-        
-        # Find the match with target ID
-        for match in user_matches:
-            if match.get('id') == target_match_id:
-                petals = match.get('result', {}).get('petals', {})
-                
-                if petals:
-                    return {
-                        'overall_score': petals.get('total_relationship'),
-                        'durability': petals.get('durability'),
-                        'compatibility': petals.get('compatibility'),
-                        'sizzle': petals.get('sex_total'),
-                        'destiny': petals.get('karmic_glue'),
-                        'waity': petals.get('waity'),
-                        'chemistry': petals.get('chemistry'),
-                        'description': "Some fields are Not Available because of missing Time of Birth data" if not petals.get('chemistry') else '',
-                        'api_response': petals,
-                    }
-                else:
-                    logger.warning(f"No petals data found for match {target_match_id}")
-                    return None
+
+        result = match.get('result') or {}
+        summary_key = 'summaryTime' if timed else 'summaryNoTime'
+        summary = result.get(summary_key)
+        if not isinstance(summary, dict) or summary.get('total_relationship') is None:
+            logger.warning("No usable %s found for match %s", summary_key, target_match_id)
+            return None
+
+        api_response = normalize_lustr_result(result, summary, timed=timed)
+        return {
+            'overall_score': api_response['scores']['total_relationship'],
+            **lustr_parameter_scores(api_response),
+            'description': '' if timed else (
+                'Some fields are unavailable because a birth time is missing.'
+            ),
+            'api_response': api_response,
+        }
     
     @classmethod
     def _call_api(cls, birth1, birth2):
-        """Test basic compatibility endpoint"""
+        """Request Lustr compatibility for one pair."""
         try:
             data = {'user': birth1, 'matches': [birth2]}
-            response = cls.make_request('detailed-compatibility/', data)
+            response = cls.make_request('lustr-compatibility/', data)
 
             if response and response.ok:
                 return response.json()

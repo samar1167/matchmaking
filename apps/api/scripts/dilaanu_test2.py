@@ -134,7 +134,7 @@ def test_all_endpoints():
     # test_basic_compatibility()
     # test_roadvi_compatibility()
     test_detailed_compatibility()
-    # test_lustr_compatibility()
+    test_lustr_compatibility()
     # test_timing_compatibility()
     # test_dateore_bot_compatibility()
     

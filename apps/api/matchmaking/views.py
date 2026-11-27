@@ -867,6 +867,7 @@ class CompatibilityViewSet(viewsets.ViewSet):
                     'destiny':             compat_data.get('destiny'),
                     'friendship':          compat_data.get('friendship'),
                     'waity':               compat_data.get('waity'),
+                    'obstacles':           compat_data.get('obstacles'),
                     'description':         compat_data.get('description', ''),
                     'api_response':        compat_data.get('api_response'),
                 }

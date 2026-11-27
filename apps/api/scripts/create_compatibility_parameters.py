@@ -32,7 +32,7 @@ from matchmaking.models import CompatibilityParameter
 PARAMETERS = [
     {
         "order": 1,
-        "label": "Understanding",
+        "label": "Core Connection",
         "key": "compatibility",
         "is_free": False,
         "is_active": True,
@@ -67,7 +67,7 @@ PARAMETERS = [
     },
     {
         "order": 6,
-        "label": "Friendship",
+        "label": "Habits & Schedules",
         "key": "friendship",
         "is_free": False,
         "is_active": True,
@@ -76,6 +76,13 @@ PARAMETERS = [
         "order": 7,
         "label": "What Am I To You?",
         "key": "waity",
+        "is_free": False,
+        "is_active": True,
+    },
+    {
+        "order": 8,
+        "label": "Obstacles",
+        "key": "obstacles",
         "is_free": False,
         "is_active": True,
     },

@@ -5,17 +5,17 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { ChatDialog } from "@/components/chat/chat-dialog";
+import { CompatibilitySnapshotCta } from "@/components/searie/compatibility-snapshot-cta";
 import { SearieChatDialog } from "@/components/searie/searie-chat-dialog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import {
   isMissingProfileError,
   MissingProfileMessage,
 } from "@/components/profile/missing-profile-message";
+import { CompatibilityParameterCard } from "@/components/ui/compatibility-parameter-card";
 import {
   CompatibilityScoreLine,
   getCompatibilityCategory,
-  getScoreOnTen,
-  isNumericCompatibilityValue,
 } from "@/components/ui/compatibility-score";
 import {
   getPersonDisplayName,
@@ -424,20 +424,6 @@ function DetailsIcon() {
   );
 }
 
-function LockedParameterValue({ value }: { value: string }) {
-  return (
-    <div className="relative isolate overflow-hidden rounded-lg border border-[rgba(144,18,20,0.12)] bg-[linear-gradient(135deg,rgba(144,18,20,0.94)_0%,rgba(127,83,62,0.96)_100%)] px-3 py-3 text-white">
-      <span className="block select-none blur-md opacity-80">{value}</span>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,13,10,0.08)_0%,rgba(12,13,10,0.62)_100%)]" />
-      <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-lg border border-[rgba(245,213,200,0.28)] bg-[rgba(12,13,10,0.72)] px-3 py-2 text-center backdrop-blur-sm">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[rgba(245,213,200,0.98)]">
-          Locked Insight
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function CompatibilityDetailsDialog({
   onClose,
   onAskSearie,
@@ -510,64 +496,24 @@ function CompatibilityDetailsDialog({
 
         <div className="mt-6 grid gap-3.5 md:grid-cols-2">
           {result.parameters.length > 0 ? (
-            result.parameters.map((parameter) => {
-              const locked = shouldBlurParameter(parameter, parameters);
-              const numericValue = Number(parameter.value);
-              const numericScoreOnTen = getScoreOnTen(numericValue);
-              const numericCategory = getCompatibilityCategory(numericValue);
-              const showScoreLine =
-                !locked && isNumericCompatibilityValue(parameter.value);
-
-              return (
-                <div
-                  className="rounded-lg border border-[#EABFB9] bg-[#fffafa] p-4"
-                  key={`${result.id}-${parameter.key}`}
-                >
-                  {showScoreLine ? (
-                    <div className="grid grid-cols-[1fr_1.25fr_auto] items-center gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EABFB9] text-xs text-[#901214]">
-                          ♥
-                        </span>
-                        <span className="text-xs font-semibold text-[#2d1718]">
-                          {parameter.label}
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-[#EABFB9]">
-                        <div
-                          className="h-full rounded-full bg-[#A22E34]"
-                          style={{
-                            width: `${Math.max(4, (numericScoreOnTen / 10) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="min-w-24 text-right text-xs font-bold text-[#2d1718]">
-                        {numericCategory}
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7F533E]">
-                        {parameter.label}
-                      </dt>
-                      <dd className="mt-3 min-h-12 text-sm font-semibold leading-6 text-[#2d1718]">
-                        {locked ? (
-                          <LockedParameterValue value={parameter.value} />
-                        ) : (
-                          parameter.value
-                        )}
-                      </dd>
-                    </>
-                  )}
-                </div>
-              );
-            })
+            result.parameters.map((parameter) => (
+              <CompatibilityParameterCard
+                key={`${result.id}-${parameter.key}`}
+                label={parameter.label}
+                locked={shouldBlurParameter(parameter, parameters)}
+                value={parameter.value}
+              />
+            ))
           ) : (
             <div className="rounded-lg border border-dashed border-[#C07771] bg-[#fffafa] p-5 text-sm text-[#2d1718]/65 md:col-span-2">
               No compatibility parameters were returned for this user.
             </div>
           )}
         </div>
+
+        <CompatibilitySnapshotCta
+          onAskSearie={getCompatibilityScoreId(result) ? onAskSearie : undefined}
+        />
 
         {hasLockedInsights ? (
           <div className="mt-5 rounded-lg border border-[#EABFB9] bg-[#fffafa] px-4 py-4 text-sm leading-6 text-[#2d1718]/72">
@@ -580,15 +526,6 @@ function CompatibilityDetailsDialog({
             </Link>
           </div>
         ) : null}
-        <div className="mt-5 border-t border-[#EABFB9] pt-5">
-          <button
-            className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#901214] px-5 text-sm font-bold text-white transition hover:bg-[#961116]"
-            type="button"
-            onClick={onAskSearie}
-          >
-            Ask SEARIE about this match
-          </button>
-        </div>
       </div>
     </div>
   );

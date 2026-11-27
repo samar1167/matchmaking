@@ -1,7 +1,7 @@
 services:
   api:
     working_dir: /app
-    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8047"
+    command: sh -c "mkdir -p /app/logs && python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8047"
     volumes:
       - ./apps/api:/app
     ports:
